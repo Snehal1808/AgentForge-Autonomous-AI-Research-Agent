@@ -11,6 +11,7 @@ from report.generator import build_markdown_report, markdown_to_pdf
 from tools.search import search_web
 from tools.extractor import enrich_results
 from tools.quality import annotate_sources
+from evaluation.metrics import evaluate_run
 
 load_dotenv()
 st.set_page_config(page_title="AgentForge | Research Assistant", page_icon="🔎", layout="wide")
@@ -57,7 +58,7 @@ def check_llm() -> tuple[bool, str]:
 with st.sidebar:
     st.title("🔎 AgentForge")
     st.caption("Autonomous AI Research Agent · Local + hosted free-tier modes")
-    page = st.radio("Workspace", ["New research", "Research history", "About"])
+    page = st.radio("Workspace", ["New research", "Research history", "Evaluation", "About"])
     st.divider()
     st.caption("System status")
     llm_ok, llm_status = check_llm()
@@ -197,6 +198,13 @@ if page == "New research":
             audit = result["research"].get("citation_audit", {})
             counts = audit.get("counts", {})
             st.caption(audit.get("notice", "AI-assisted screening only; verify important claims manually."))
+            metrics = evaluate_run(result["research"], result["sources"])
+            q1, q2, q3, q4 = st.columns(4)
+            q1.metric("Citation coverage", f"{metrics['citation_coverage_pct']}%")
+            q2.metric("Invalid markers", metrics["invalid_marker_count"])
+            q3.metric("Text extraction", f"{metrics['extraction_coverage_pct']}%")
+            q4.metric("Publisher domains", metrics["unique_domains"])
+            st.caption("Process indicators only; these do not establish factual accuracy.")
             c1, c2, c3, c4 = st.columns(4)
             c1.metric("Supported", counts.get("supported", 0))
             c2.metric("Partially supported", counts.get("partially_supported", 0))
@@ -258,6 +266,27 @@ elif page == "Research history":
                     key=f"download_{row['id']}",
                 )
 
+elif page == "Evaluation":
+    st.title("Evaluation dashboard")
+    st.write("Process-quality metrics across saved runs. These do not establish factual correctness.")
+    records = list_research()
+    rows = []
+    for record in records:
+        saved = get_research(record["id"])
+        if saved:
+            m = evaluate_run(saved["research"], saved["sources"])
+            rows.append({"Run": record["id"], "Task": record["query"][:70], "Sources": m["source_count"], "Findings": m["finding_count"], "Citation coverage %": m["citation_coverage_pct"], "Invalid markers": m["invalid_marker_count"], "Extraction coverage %": m["extraction_coverage_pct"], "Domains": m["unique_domains"]})
+    if rows:
+        st.dataframe(rows, use_container_width=True, hide_index=True)
+        import csv, io
+        output = io.StringIO()
+        writer = csv.DictWriter(output, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+        st.download_button("Download evaluation CSV", output.getvalue(), file_name="agentforge_evaluation.csv", mime="text/csv")
+    else:
+        st.info("Complete a research run to populate evaluation metrics.")
+    st.caption("For factual accuracy and source relevance, manually review a 30–50 task benchmark. LLM audit labels are not ground truth.")
 elif page == "About":
     st.title("About AgentForge")
     st.markdown("""
