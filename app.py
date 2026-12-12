@@ -148,7 +148,9 @@ if page == "New research":
                 }
             except Exception as exc:
                 st.error("The research workflow could not be completed.")
-                st.exception(exc)
+                st.warning(str(exc))
+                with st.expander("Technical details"):
+                    st.exception(exc)
 
     result = st.session_state.get("latest")
     if result:
