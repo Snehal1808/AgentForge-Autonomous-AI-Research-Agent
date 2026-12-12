@@ -70,7 +70,7 @@ def _generate_gemini(system_prompt: str, user_prompt: str, temperature: float) -
     try:
         response = requests.post(
             url,
-            params={"key": GEMINI_API_KEY},
+            headers={"x-goog-api-key": GEMINI_API_KEY},
             json=payload,
             timeout=REQUEST_TIMEOUT,
         )
