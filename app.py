@@ -10,6 +10,7 @@ from database import init_db, save_research, list_research, get_research
 from report.generator import build_markdown_report, markdown_to_pdf
 from tools.search import search_web
 from tools.extractor import enrich_results
+from tools.quality import annotate_sources
 
 load_dotenv()
 st.set_page_config(page_title="AgentForge | Research Assistant", page_icon="🔎", layout="wide")
@@ -137,6 +138,7 @@ if page == "New research":
                     else:
                         sources = collected[:20]
 
+                    sources = annotate_sources(sources)
                     st.write(f"Retrieved {len(sources)} unique source records.")
                     st.write("4. Synthesizing findings with the configured AI model")
                     research = synthesize_research(query, plan, sources)
@@ -213,7 +215,9 @@ if page == "New research":
             for index, source in enumerate(result["sources"], 1):
                 title = source.get("title") or source.get("url") or "Untitled source"
                 with st.expander(f"[S{index}] {title}"):
+                    st.caption("Publisher/domain: " + str(source.get("domain") or "Unknown"))
                     st.caption("Publication date: " + str(source.get("published_date") or "Not supplied"))
+                    st.caption("Freshness: " + str(source.get("freshness") or "Date unknown"))
                     st.caption("Evidence extracted: " + ("Yes" if source.get("content") else "No — snippet/metadata only"))
                     st.write(source.get("content") or source.get("snippet") or "No page text extracted.")
                     if source.get("url"):
