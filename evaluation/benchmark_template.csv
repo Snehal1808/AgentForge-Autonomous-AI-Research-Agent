@@ -1,0 +1,4 @@
+task_id,query,expected_terms,manually_verified_sources,reviewer_notes
+T001,"Compare current lithium-ion and solid-state battery technology","energy density;charging;manufacturing cost;safety",,,
+T002,"Assess recent progress in retrieval-augmented generation systems","retrieval quality;hallucination;grounding;evaluation",,,
+T003,"Evaluate predictive maintenance methods for aircraft engines","remaining useful life;sensor data;fault detection;maintenance",,,
