@@ -14,7 +14,7 @@ def annotate_sources(sources: list[dict]) -> list[dict]:
         parsed = None
         if raw_date:
             try:
-                parsed = date.fromisoformat(raw_date[:10])
+                parsed = date(int(raw_date[:4]), 1, 1) if len(raw_date) == 4 and raw_date.isdigit() else date.fromisoformat(raw_date[:10])
             except ValueError:
                 try:
                     parsed = datetime.fromisoformat(raw_date.replace("Z", "+00:00")).date()
