@@ -1,16 +1,16 @@
-"""Free DuckDuckGo web search; no API key is required."""
+"""Free web search through the ddgs metasearch package; no API key is required."""
 from ddgs import DDGS
 
 
 def search_web(query: str, max_results: int = 5) -> list[dict]:
     try:
         raw_results = DDGS().text(
-            query, max_results=max_results, region="wt-wt", safesearch="moderate"
+            query, max_results=max_results, safesearch="moderate"
         )
     except Exception as exc:
         raise RuntimeError(
-            "DuckDuckGo search failed. Check internet access and retry. "
-            "The public search service may temporarily rate-limit requests."
+            "Free web search failed. Check internet access and retry. "
+            "Public search backends may temporarily throttle automated requests."
         ) from exc
 
     results = []
