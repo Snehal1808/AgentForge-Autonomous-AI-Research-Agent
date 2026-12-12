@@ -22,5 +22,5 @@ _default_provider = "gemini" if GEMINI_API_KEY else "ollama"
 LLM_PROVIDER = _secret("LLM_PROVIDER", _default_provider).strip().lower()
 OLLAMA_BASE_URL = _secret("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/")
 OLLAMA_MODEL = _secret("OLLAMA_MODEL", "qwen2.5:3b")
-GEMINI_MODEL = _secret("GEMINI_MODEL", "gemini-2.5-flash")
+GEMINI_MODEL = _secret("GEMINI_MODEL", "gemini-3.5-flash-lite")
 REQUEST_TIMEOUT = int(_secret("LLM_TIMEOUT", _secret("OLLAMA_TIMEOUT", "180")))
