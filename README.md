@@ -1,109 +1,114 @@
-# AgentForge — Free, Local-First AI Research Agent
+# AgentForge — Autonomous AI Research Agent
 
 **Live demo:** https://agentforge18.streamlit.app/
 
+AgentForge plans a research task, searches the web, extracts available page text, synthesizes findings with source markers, and exports a Markdown/PDF report.
 
-AgentForge is a Streamlit research assistant designed to run without paid LLM or search API credentials.
+## Free inference options
 
-## Free technology stack
+| Mode | Provider | Best use | Credentials |
+|---|---|---|---|
+| Local | Ollama + Qwen 2.5 3B | Private local development; no API key | None |
+| Hosted | Google Gemini API (AI Studio) | Public Streamlit Cloud demo | Free-tier API key; quotas apply |
 
-| Component | Technology | API key required? |
-|---|---|---|
-| Local LLM | Ollama + Qwen 2.5 3B | No |
-| Web search | DuckDuckGo via ddgs | No |
-| Page extraction | Trafilatura + BeautifulSoup | No |
-| User interface | Streamlit | No |
-| Research history | SQLite | No |
-| PDF export | ReportLab | No |
+The hosted provider is optional. Local Ollama remains the default when no Gemini key is configured.
 
-## 1. Install Ollama
+## Run locally with Ollama
 
-Download and install Ollama from https://ollama.com.
+1. Install Ollama from https://ollama.com.
+2. Pull the default model:
 
-Open PowerShell or a terminal and download the default model:
+       ollama pull qwen2.5:3b
 
-    ollama pull qwen2.5:3b
+3. Create and activate a virtual environment:
 
-Ollama normally runs as a background service after installation. If it is not running, start it with:
+   **Windows PowerShell**
+   
+       python -m venv .venv
+       .venv\Scripts\Activate.ps1
+       pip install -r requirements.txt
+       Copy-Item .env.example .env
 
-    ollama serve
+   **macOS/Linux**
 
-Keep Ollama running while using AgentForge.
+       python -m venv .venv
+       source .venv/bin/activate
+       pip install -r requirements.txt
+       cp .env.example .env
 
-Model suggestions:
-- qwen2.5:1.5b: smaller download and lower memory use.
-- qwen2.5:3b: default balance for a typical development laptop.
-- qwen2.5:7b: potentially stronger results, but needs more memory and compute.
+4. Start Ollama if it is not already running:
 
-Download the model you want and set OLLAMA_MODEL in .env accordingly.
+       ollama serve
 
-## 2. Set up AgentForge
+5. Launch the app:
 
-Windows PowerShell:
+       streamlit run app.py
 
-    python -m venv .venv
-    .venv\Scripts\Activate.ps1
-    pip install -r requirements.txt
-    Copy-Item .env.example .env
+Open http://localhost:8501. The default local configuration is:
 
-macOS/Linux:
+       LLM_PROVIDER=ollama
+       OLLAMA_BASE_URL=http://localhost:11434
+       OLLAMA_MODEL=qwen2.5:3b
+       OLLAMA_TIMEOUT=180
 
-    python -m venv .venv
-    source .venv/bin/activate
-    pip install -r requirements.txt
-    cp .env.example .env
+## Enable hosted Gemini mode
 
-No API keys need to be entered in .env.
+1. Create an API key in Google AI Studio: https://aistudio.google.com/app/apikey
+2. In the repository, open the Streamlit Community Cloud app and choose **Manage app → Settings → Secrets**.
+3. Add the following TOML (replace the placeholder with your own key):
 
-Default .env configuration:
+       LLM_PROVIDER = "gemini"
+       GEMINI_API_KEY = "YOUR_GOOGLE_AI_STUDIO_KEY"
+       GEMINI_MODEL = "gemini-2.5-flash"
+       LLM_TIMEOUT = "180"
 
-    LLM_PROVIDER=ollama
-    OLLAMA_BASE_URL=http://localhost:11434
-    OLLAMA_MODEL=qwen2.5:3b
-    OLLAMA_TIMEOUT=180
+4. Save the secrets and reboot the app.
 
-## 3. Run AgentForge
+Do not commit the API key to GitHub, put it in README/screenshots, or share it publicly. If the key is absent, the app uses local Ollama by default; on Streamlit Cloud, configure Gemini because cloud containers cannot reach Ollama running on your personal computer. Gemini free-tier availability, model access and rate limits depend on Google's current terms and account eligibility.
 
-From the project root:
+## How it works
 
-    streamlit run app.py
+1. The LLM planner turns the research prompt into focused research questions.
+2. DuckDuckGo search retrieves candidate webpages for each question.
+3. Trafilatura and BeautifulSoup attempt to extract readable page text.
+4. The LLM synthesizes the collected evidence and includes source markers such as [S1].
+5. AgentForge generates Markdown/PDF reports and stores sessions in SQLite.
 
-Open the local URL printed by Streamlit, usually http://localhost:8501.
+## Technology
 
-## How the prototype works
-
-1. The local Ollama model converts the research query into focused research questions.
-2. DuckDuckGo is queried for each question using the ddgs package.
-3. Trafilatura and BeautifulSoup attempt to extract readable content from returned webpages.
-4. The local model synthesizes the collected evidence and uses source markers such as [S1].
-5. AgentForge builds Markdown/PDF output and stores research history in SQLite.
+- Streamlit
+- Ollama or Google Gemini REST API
+- DuckDuckGo via the `ddgs` package
+- Trafilatura and BeautifulSoup
+- SQLite
+- ReportLab
 
 ## Troubleshooting
 
-- Ollama not reachable: confirm Ollama is running and that http://localhost:11434 is accessible.
-- Model missing: run ollama pull qwen2.5:3b or change OLLAMA_MODEL to a model installed locally.
-- Model too slow / timeout: use a smaller model or increase OLLAMA_TIMEOUT.
-- Search errors: check internet access and retry later. DuckDuckGo's public search interface may throttle automated requests.
-- No webpage content: some websites block automated requests or render their content with JavaScript.
+- **Ollama unreachable:** confirm Ollama is running and http://localhost:11434 is accessible.
+- **Model missing:** run `ollama pull qwen2.5:3b` or set `OLLAMA_MODEL` to an installed model.
+- **Gemini key missing:** set `GEMINI_API_KEY` in Streamlit Cloud Secrets and set `LLM_PROVIDER = "gemini"`.
+- **Gemini quota/rate limit:** wait for the quota window to reset, reduce research depth/results, or use local Ollama.
+- **Search errors:** retry later; public search endpoints may throttle automated requests.
+- **Extraction gaps:** some sites block automated requests or require JavaScript.
 
-## Deployment note
+## Deployment and privacy notes
 
-This configuration is intended for local execution on your laptop. Streamlit Community Cloud cannot normally access an Ollama service running on your personal computer. A public hosted app needs a separately hosted inference endpoint or a self-hosted server. Do not expose an unauthenticated Ollama port directly to the public internet.
+Streamlit Community Cloud cannot normally access an Ollama service running on your personal computer. Hosted Gemini mode is therefore the supported path for the public demo. The app sends prompts and extracted webpage text to the selected LLM provider; do not submit confidential material.
 
-SQLite data on ephemeral hosting may be lost when the app restarts or rebuilds. Use persistent storage for a production deployment.
+SQLite on ephemeral hosting may be reset when the app restarts or rebuilds. Treat cloud research history as temporary unless persistent storage is configured.
 
 ## Current limitations
 
-- This is a sequential research prototype, not yet the complete LangGraph multi-agent architecture.
-- DuckDuckGo results and extraction are best-effort and may be incomplete.
-- Local model quality and speed depend on laptop hardware.
-- Citation markers link generated claims to retrieved source records; they do not independently prove that each source supports every claim. Review the original sources before relying on the report.
+- This is a sequential research prototype, not yet a full LangGraph multi-agent architecture.
+- Search and extraction are best-effort and may be incomplete.
+- Gemini free-tier usage is subject to quota, model availability and provider terms.
+- Source markers identify retrieved records; they do not guarantee every generated claim is fully supported. Open the original sources and verify important claims.
 
 ## Roadmap
 
 - LangGraph orchestration and checkpointed state.
-- Independent technical, market, and critical-analysis research agents.
-- Iterative research evaluation and bounded refinement.
+- Independent technical, market and critical-analysis agents.
 - Claim-level evidence mapping and citation auditing.
 - Human approval checkpoints.
-- Evaluation over a manually verified 30–50 task research benchmark.
+- Evaluation on a manually verified 30–50 task research benchmark.
