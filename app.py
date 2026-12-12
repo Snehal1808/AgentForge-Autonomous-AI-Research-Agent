@@ -113,7 +113,7 @@ if page == "New research":
                     for question in plan["questions"]:
                         st.markdown(f"- {question}")
 
-                    st.write("2. Searching DuckDuckGo for each research question")
+                    st.write("2. Searching the web across multiple free search engines")
                     collected, seen = [], set()
                     for index, question in enumerate(plan["questions"], start=1):
                         st.write(f"Searching question {index}/{len(plan['questions'])}")
@@ -123,6 +123,13 @@ if page == "New research":
                                 seen.add(url)
                                 collected.append(result)
 
+                    if not collected:
+                        st.error(
+                            "No search results were returned by the available public search engines. "
+                            "They may be temporarily rate-limiting the app. Please retry in a few minutes."
+                        )
+                        st.stop()
+
                     if extract_text:
                         st.write("3. Extracting readable content from retrieved webpages")
                         sources = enrich_results(collected[:15], limit=12)
@@ -130,7 +137,7 @@ if page == "New research":
                         sources = collected[:20]
 
                     st.write(f"Retrieved {len(sources)} unique source records.")
-                    st.write("4. Synthesizing findings with the local model")
+                    st.write("4. Synthesizing findings with the configured AI model")
                     research = synthesize_research(query, plan, sources)
 
                     st.write("5. Generating report and saving research history")
