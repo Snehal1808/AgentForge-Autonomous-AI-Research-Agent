@@ -75,6 +75,7 @@ Do not commit the API key to GitHub, put it in README/screenshots, or share it p
 5. A citation reviewer checks whether each key finding appears supported by the retrieved excerpts and flags unsupported, partial, missing or unverifiable citations.
 6. Source domains, publication dates, freshness and extraction coverage are displayed where available.
 7. AgentForge generates Markdown/PDF reports with the audit summary and stores sessions in SQLite.
+8. The Evaluation dashboard reports citation coverage, invalid markers, extraction coverage and source-domain diversity across saved runs.
 
 ## Technology
 
@@ -106,6 +107,7 @@ SQLite on ephemeral hosting may be reset when the app restarts or rebuilds. Trea
 - Search and extraction are best-effort and may be incomplete.
 - Gemini free-tier usage is subject to quota, model availability and provider terms.
 - Citation review is AI-assisted screening of retrieved excerpts, not independent fact verification; reviewers can make mistakes.
+- Evaluation metrics are process indicators. Factual accuracy and source relevance require human annotation; see `evaluation/README.md` and `evaluation/benchmark_template.csv`.
 - Publication dates may be missing or inconsistently formatted. Unknown dates are labelled rather than guessed.
 - Source markers identify retrieved records; open original sources and verify important claims, numerical values and conflicting evidence.
 
@@ -115,4 +117,4 @@ SQLite on ephemeral hosting may be reset when the app restarts or rebuilds. Trea
 - Independent technical, market and critical-analysis agents.
 - Claim-level evidence mapping and citation auditing.
 - Human approval checkpoints.
-- Evaluation on a manually verified 30–50 task research benchmark.
+- Evaluation on a manually verified 30–50 task research benchmark (template and protocol now in `evaluation/`).
