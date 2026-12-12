@@ -2,7 +2,7 @@ import requests
 import streamlit as st
 from dotenv import load_dotenv
 
-from config import OLLAMA_BASE_URL, OLLAMA_MODEL
+from config import LLM_PROVIDER, OLLAMA_BASE_URL, OLLAMA_MODEL, GEMINI_MODEL, GEMINI_API_KEY
 from agents.planner import create_research_plan
 from agents.researcher import synthesize_research
 from database import init_db, save_research, list_research, get_research
@@ -30,7 +30,7 @@ def check_ollama() -> tuple[bool, str]:
 
 with st.sidebar:
     st.title("🔎 AgentForge")
-    st.caption("Autonomous AI Research Agent · Free local mode")
+    st.caption("Autonomous AI Research Agent · Local + hosted free-tier modes")
     page = st.radio("Workspace", ["New research", "Research history", "About"])
     st.divider()
     st.caption("System status")
@@ -200,13 +200,13 @@ elif page == "About":
     st.markdown("""
 AgentForge is a local-first research assistant. It requires no paid API credentials.
 
-- Local reasoning: Ollama runs the selected open-weight language model on your computer.
+- LLM inference: choose local Ollama or hosted Gemini. Gemini can power the public Streamlit deployment; free-tier quotas and availability apply.
 - Web search: DuckDuckGo search is accessed through the free ddgs Python package.
 - Page extraction: Trafilatura and BeautifulSoup extract readable content from public pages.
 - Persistence: SQLite stores research sessions locally.
 - Reports: Markdown and PDF exports are supported.
 
-Privacy: prompts and webpage text are processed by the Ollama server configured in your environment (localhost by default). Search queries are sent to DuckDuckGo.
+Privacy: prompts and extracted webpage text are sent to the configured inference provider (Ollama locally or Google Gemini when selected). Search queries are sent to DuckDuckGo. Do not submit confidential information.
 
-Limitations: DuckDuckGo can throttle automated requests; some sites block extraction; local model quality and speed depend on your hardware. Citations link to retrieved sources but are not proof that every claim is independently verified.
+Limitations: DuckDuckGo can throttle automated requests; some sites block extraction; Gemini free-tier quotas may limit usage, while local model quality and speed depend on hardware. Citations link to retrieved sources but are not proof that every claim is independently verified.
 """)
