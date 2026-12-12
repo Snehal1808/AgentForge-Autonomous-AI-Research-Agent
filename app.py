@@ -62,7 +62,7 @@ with st.sidebar:
     provider_label = "Gemini · Hosted LLM" if LLM_PROVIDER == "gemini" else "Ollama · Local LLM"
     st.write(("🟢 " if llm_ok else "🔴 ") + provider_label)
     st.caption(llm_status)
-    st.write("🟢 Multi-engine web search · No key")
+    st.write("🟢 Public web + academic search · No key")
     st.write("🟢 SQLite · Local history")
     st.caption("No paid API subscription required; hosted free-tier quotas apply.")
 
@@ -238,12 +238,12 @@ elif page == "About":
 AgentForge is a local-first research assistant. It requires no paid API credentials.
 
 - LLM inference: choose local Ollama or hosted Gemini. Gemini can power the public Streamlit deployment; free-tier quotas and availability apply.
-- Web search: multiple public search engines are accessed through the free ddgs Python package.
+- Web search: DDGS public web search with Wikipedia and Crossref API fallbacks; no search API key required.
 - Page extraction: Trafilatura and BeautifulSoup extract readable content from public pages.
 - Persistence: SQLite stores research sessions locally.
 - Reports: Markdown and PDF exports are supported.
 
-Privacy: prompts and extracted webpage text are sent to the configured inference provider (Ollama locally or Google Gemini when selected). Search queries are sent to DuckDuckGo. Do not submit confidential information.
+Privacy: prompts and extracted webpage text are sent to the configured inference provider (Ollama locally or Google Gemini when selected). Search queries may be sent to DDGS-backed public search providers, Wikipedia, and Crossref. Do not submit confidential information.
 
-Limitations: public search engines can throttle automated requests; some sites block extraction; Gemini free-tier quotas may limit usage, while local model quality and speed depend on hardware. Citations link to retrieved sources but are not proof that every claim is independently verified.
+Limitations: public search engines and free metadata APIs can throttle automated requests; scholarly metadata is not a substitute for reading full papers; some sites block extraction; Gemini free-tier quotas may limit usage, while local model quality and speed depend on hardware. Citations link to retrieved sources but are not proof that every claim is independently verified.
 """)
