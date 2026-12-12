@@ -59,7 +59,7 @@ Open http://localhost:8501. The default local configuration is:
 
        LLM_PROVIDER = "gemini"
        GEMINI_API_KEY = "YOUR_GOOGLE_AI_STUDIO_KEY"
-       GEMINI_MODEL = "gemini-2.5-flash"
+       GEMINI_MODEL = "gemini-3.5-flash-lite"
        LLM_TIMEOUT = "180"
 
 4. Save the secrets and reboot the app.
