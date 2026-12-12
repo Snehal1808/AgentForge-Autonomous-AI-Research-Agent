@@ -17,9 +17,28 @@ init_db()
 
 def check_llm() -> tuple[bool, str]:
     if LLM_PROVIDER == "gemini":
-        if GEMINI_API_KEY:
-            return True, f"Gemini hosted inference configured · {GEMINI_MODEL}"
-        return False, "Gemini API key is missing. Add GEMINI_API_KEY in Streamlit Cloud Secrets."
+        if not GEMINI_API_KEY:
+            return False, "Gemini API key is missing. Add GEMINI_API_KEY in Streamlit Cloud Secrets."
+        try:
+            response = requests.get(
+                f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}",
+                headers={"x-goog-api-key": GEMINI_API_KEY},
+                timeout=8,
+            )
+            if response.status_code == 404:
+                return False, f"Gemini model '{GEMINI_MODEL}' is unavailable. Update GEMINI_MODEL in Secrets."
+            if response.status_code == 400 or response.status_code == 401 or response.status_code == 403:
+                return False, "Gemini API rejected the key or model request. Check the API key and API access."
+            response.raise_for_status()
+            model_info = response.json()
+            methods = model_info.get("supportedGenerationMethods", [])
+            if "generateContent" not in methods:
+                return False, f"Gemini model '{GEMINI_MODEL}' does not support generateContent."
+            return True, f"Gemini API connected · {GEMINI_MODEL}"
+        except requests.Timeout:
+            return False, "Gemini model check timed out. Retry shortly."
+        except requests.RequestException:
+            return False, "Could not verify Gemini model availability. Check API access and network."
     if LLM_PROVIDER == "ollama":
         try:
             response = requests.get(f"{OLLAMA_BASE_URL}/api/tags", timeout=4)
@@ -89,7 +108,7 @@ if page == "New research":
         else:
             try:
                 with st.status("Running research workflow...", expanded=True) as status:
-                    st.write("1. Planning research questions with the local model")
+                    st.write("1. Planning research questions with the configured AI model")
                     plan = create_research_plan(query, depth)
                     for question in plan["questions"]:
                         st.markdown(f"- {question}")
