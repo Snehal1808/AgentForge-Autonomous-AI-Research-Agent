@@ -23,7 +23,7 @@ Retrieved evidence:
 {evidence}
 
 Write an evidence-grounded research synthesis. Cite supplied sources inline as [S1], [S2], etc.
-Only cite a source when its excerpt supports the nearby claim. Never invent facts, quotations,
+Only cite a source when its excerpt supports the nearby claim. For every numerical claim, preserve units, identify the measurement basis (cell or pack; gravimetric or volumetric), chemistry, whether it is laboratory or commercial, and the source date when available. Never compare unlike measurement bases as if they were equivalent. Separate laboratory demonstrations from commercially deployed products. If sources disagree, report the range and explain the difference rather than averaging blindly. Never invent facts, quotations,
 URLs, dates, statistics, or citations. Distinguish evidence from inference and uncertainty.
 If evidence is insufficient or contradictory, explicitly say so.
 
