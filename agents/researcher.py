@@ -1,44 +1,52 @@
-from openai import OpenAI
-from config import OPENAI_MODEL
+from agents.llm import generate_json
+
 
 def synthesize_research(query: str, plan: dict, sources: list[dict]) -> dict:
-    client = OpenAI()
-    source_blocks = []
+    blocks = []
     for i, source in enumerate(sources, 1):
-        text = source.get("content") or source.get("snippet") or ""
-        text = text[:5000]
-        source_blocks.append(
-            f"[S{i}] TITLE: {source.get('title','Untitled')}\n"
-            f"URL: {source.get('url','')}\n"
-            f"EXCERPT: {text}"
+        excerpt = (source.get("content") or source.get("snippet") or "")[:4500]
+        blocks.append(
+            f"[S{i}] TITLE: {source.get('title', 'Untitled')}\n"
+            f"URL: {source.get('url', '')}\n"
+            f"DATE: {source.get('published_date') or 'Not provided'}\n"
+            f"EXCERPT: {excerpt}"
         )
+
+    evidence = "\n\n".join(blocks) if blocks else "No external sources retrieved."
     prompt = f"""Research question:
 {query}
 
 Research plan:
 {plan}
 
-Retrieved sources:
-{chr(10).join(source_blocks)}
+Retrieved evidence:
+{evidence}
 
-Write a careful evidence-grounded research synthesis. Cite retrieved sources inline using [S1], [S2], etc.
-Only cite a source when its supplied excerpt is relevant. Do not invent facts, quotations, source details, or citations.
-Clearly distinguish well-supported findings from uncertainty. If the supplied evidence is insufficient, say so.
-Return ONLY valid JSON with:
-- "executive_summary": string
-- "key_findings": array of strings, with inline source markers
-- "detailed_analysis": string, organized with useful Markdown headings and inline source markers
-- "limitations": array of strings
-- "open_questions": array of strings
-- "conclusion": string"""
-    response = client.chat.completions.create(
-        model=OPENAI_MODEL,
-        messages=[
-            {"role": "system", "content": "You are a rigorous research analyst. Ground every factual claim in supplied evidence. Output valid JSON only."},
-            {"role": "user", "content": prompt},
-        ],
-        response_format={"type": "json_object"},
+Write an evidence-grounded research synthesis. Cite supplied sources inline as [S1], [S2], etc.
+Only cite a source when its excerpt supports the nearby claim. Never invent facts, quotations,
+URLs, dates, statistics, or citations. Distinguish evidence from inference and uncertainty.
+If evidence is insufficient or contradictory, explicitly say so.
+
+Return ONLY a JSON object with:
+- executive_summary: string
+- key_findings: array of strings
+- detailed_analysis: string with Markdown headings and source markers
+- limitations: array of strings
+- open_questions: array of strings
+- conclusion: string"""
+    data = generate_json(
+        "You are a rigorous research analyst. Ground claims in supplied evidence. Return valid JSON only.",
+        prompt,
         temperature=0.2,
     )
-    import json
-    return json.loads(response.choices[0].message.content)
+    defaults = {
+        "executive_summary": "Insufficient evidence to produce a summary.",
+        "key_findings": [],
+        "detailed_analysis": "",
+        "limitations": [],
+        "open_questions": [],
+        "conclusion": "",
+    }
+    for key, value in defaults.items():
+        data.setdefault(key, value)
+    return data
