@@ -45,13 +45,13 @@ with st.sidebar:
     st.caption(llm_status)
     st.write("🟢 DuckDuckGo search · No key")
     st.write("🟢 SQLite · Local history")
-    st.caption("No paid API keys required.")
+    st.caption("No paid API subscription required; hosted free-tier quotas apply.")
 
 if page == "New research":
     st.markdown("""
     <div style="padding:1.25rem 1.5rem;border-radius:16px;background:linear-gradient(120deg,#172554,#4338ca);color:white;margin-bottom:1rem">
       <h1 style="margin:0">AgentForge</h1>
-      <p style="margin:.4rem 0 0 0">Plan, investigate and synthesize research using a local AI model and free web search.</p>
+      <p style="margin:.4rem 0 0 0">Plan, investigate and synthesize research using local or hosted AI inference and free web search.</p>
     </div>
     """, unsafe_allow_html=True)
 
