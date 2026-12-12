@@ -62,7 +62,7 @@ with st.sidebar:
     provider_label = "Gemini · Hosted LLM" if LLM_PROVIDER == "gemini" else "Ollama · Local LLM"
     st.write(("🟢 " if llm_ok else "🔴 ") + provider_label)
     st.caption(llm_status)
-    st.write("🟢 DuckDuckGo search · No key")
+    st.write("🟢 Multi-engine web search · No key")
     st.write("🟢 SQLite · Local history")
     st.caption("No paid API subscription required; hosted free-tier quotas apply.")
 
