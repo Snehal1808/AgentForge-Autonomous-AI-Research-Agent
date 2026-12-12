@@ -77,6 +77,18 @@ Do not commit the API key to GitHub, put it in README/screenshots, or share it p
 7. AgentForge generates Markdown/PDF reports with the audit summary and stores sessions in SQLite.
 8. The Evaluation dashboard reports citation coverage, invalid markers, extraction coverage and source-domain diversity across saved runs.
 
+## Reproducible benchmark
+
+Run a smoke test locally after configuring Ollama or Gemini:
+
+    python -m evaluation.runner --limit 1 --depth Quick --max-results 2
+
+Run the full benchmark dataset:
+
+    python -m evaluation.runner --dataset evaluation/benchmark_template.csv --depth Standard --max-results 4
+
+Each run creates a timestamped folder in `evaluation/results/` with per-task `results.json`, aggregate `summary.json`, and a `human_review.csv` annotation sheet. Expand the starter CSV to 30–50 manually verified tasks before drawing conclusions. See [evaluation/README.md](evaluation/README.md) for metric definitions and the human-review protocol. Generated run outputs are ignored by Git because they may contain prompts and retrieved webpage text.
+
 ## Technology
 
 - Streamlit
