@@ -5,6 +5,7 @@ from dotenv import load_dotenv
 from config import LLM_PROVIDER, OLLAMA_BASE_URL, OLLAMA_MODEL, GEMINI_MODEL, GEMINI_API_KEY
 from agents.planner import create_research_plan
 from agents.researcher import synthesize_research
+from agents.reviewer import audit_citations
 from database import init_db, save_research, list_research, get_research
 from report.generator import build_markdown_report, markdown_to_pdf
 from tools.search import search_web
@@ -140,7 +141,10 @@ if page == "New research":
                     st.write("4. Synthesizing findings with the configured AI model")
                     research = synthesize_research(query, plan, sources)
 
-                    st.write("5. Generating report and saving research history")
+                    st.write("5. Auditing claim-to-source support")
+                    research["citation_audit"] = audit_citations(research, sources)
+
+                    st.write("6. Generating report and saving research history")
                     report_md = build_markdown_report(query, plan, research, sources)
                     research_id = save_research(query, plan, research, sources, report_md)
                     status.update(label="Research completed", state="complete", expanded=False)
@@ -168,8 +172,8 @@ if page == "New research":
         m2.metric("Research questions", len(result["plan"].get("questions", [])))
         m3.metric("Research session", f"#{result['id']}")
 
-        summary_tab, plan_tab, sources_tab, report_tab = st.tabs(
-            ["Executive summary", "Research plan", "Sources", "Full report"]
+        summary_tab, plan_tab, audit_tab, sources_tab, report_tab = st.tabs(
+            ["Executive summary", "Research plan", "Citation audit", "Sources", "Full report"]
         )
         with summary_tab:
             st.markdown(result["research"].get("executive_summary", "No summary returned."))
@@ -187,12 +191,30 @@ if page == "New research":
             st.markdown("#### Research approach")
             st.write(result["plan"].get("approach", ""))
 
+        with audit_tab:
+            audit = result["research"].get("citation_audit", {})
+            counts = audit.get("counts", {})
+            st.caption(audit.get("notice", "AI-assisted screening only; verify important claims manually."))
+            c1, c2, c3, c4 = st.columns(4)
+            c1.metric("Supported", counts.get("supported", 0))
+            c2.metric("Partially supported", counts.get("partially_supported", 0))
+            c3.metric("Unsupported", counts.get("unsupported", 0))
+            c4.metric("Unverifiable", counts.get("unverifiable", 0))
+            for check in audit.get("checks", []):
+                with st.expander(f"{check.get('claim_id')} · {check.get('status', 'unverifiable').replace('_', ' ').title()}"):
+                    st.write(check.get("claim", ""))
+                    refs = check.get("citations", [])
+                    st.caption("Citations: " + (", ".join("[" + x + "]" for x in refs) or "None"))
+                    st.write(check.get("reason", "No reviewer explanation available."))
+
         with sources_tab:
             if not result["sources"]:
                 st.warning("No search results were returned. Try a different query.")
             for index, source in enumerate(result["sources"], 1):
                 title = source.get("title") or source.get("url") or "Untitled source"
                 with st.expander(f"[S{index}] {title}"):
+                    st.caption("Publication date: " + str(source.get("published_date") or "Not supplied"))
+                    st.caption("Evidence extracted: " + ("Yes" if source.get("content") else "No — snippet/metadata only"))
                     st.write(source.get("content") or source.get("snippet") or "No page text extracted.")
                     if source.get("url"):
                         st.link_button("Open original source", source["url"])
