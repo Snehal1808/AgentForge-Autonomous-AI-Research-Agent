@@ -1,118 +1,106 @@
-# AgentForge — Autonomous AI Research Agent
+# AgentForge — Free, Local-First AI Research Agent
 
-AgentForge is a Streamlit prototype that turns a broad research question into a structured research plan, searches the web, extracts source content, synthesizes findings, and creates a report with source-linked citation markers.
+AgentForge is a Streamlit research assistant designed to run without paid LLM or search API credentials.
 
-## Features
+## Free technology stack
 
-- LLM-powered research planning and question decomposition
-- Tavily web search
-- Optional webpage text extraction
-- Evidence-grounded research synthesis
-- Inline source markers such as `[S1]` and a source bibliography
-- Markdown and PDF report export
-- SQLite research history
-- Streamlit interface
+| Component | Technology | API key required? |
+|---|---|---|
+| Local LLM | Ollama + Qwen 2.5 3B | No |
+| Web search | DuckDuckGo via ddgs | No |
+| Page extraction | Trafilatura + BeautifulSoup | No |
+| User interface | Streamlit | No |
+| Research history | SQLite | No |
+| PDF export | ReportLab | No |
 
-> This is a prototype. It currently uses a planner LLM call and a synthesis LLM call; it is not yet a fully autonomous multi-agent LangGraph system. Citation markers connect to retrieved sources, but do not guarantee that every claim has been independently verified.
+## 1. Install Ollama
 
-## Requirements
+Download and install Ollama from https://ollama.com.
 
-- Python 3.10+
-- OpenAI API key
-- Tavily API key
+Open PowerShell or a terminal and download the default model:
 
-## Setup
+    ollama pull qwen2.5:3b
 
-### 1. Create and activate a virtual environment
+Ollama normally runs as a background service after installation. If it is not running, start it with:
+
+    ollama serve
+
+Keep Ollama running while using AgentForge.
+
+Model suggestions:
+- qwen2.5:1.5b: smaller download and lower memory use.
+- qwen2.5:3b: default balance for a typical development laptop.
+- qwen2.5:7b: potentially stronger results, but needs more memory and compute.
+
+Download the model you want and set OLLAMA_MODEL in .env accordingly.
+
+## 2. Set up AgentForge
 
 Windows PowerShell:
 
-```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-```
+    python -m venv .venv
+    .venv\Scripts\Activate.ps1
+    pip install -r requirements.txt
+    Copy-Item .env.example .env
 
 macOS/Linux:
 
-```bash
-python -m venv .venv
-source .venv/bin/activate
-```
+    python -m venv .venv
+    source .venv/bin/activate
+    pip install -r requirements.txt
+    cp .env.example .env
 
-### 2. Install dependencies
+No API keys need to be entered in .env.
 
-```bash
-pip install -r requirements.txt
-```
+Default .env configuration:
 
-### 3. Configure API keys
+    LLM_PROVIDER=ollama
+    OLLAMA_BASE_URL=http://localhost:11434
+    OLLAMA_MODEL=qwen2.5:3b
+    OLLAMA_TIMEOUT=180
 
-Copy `.env.example` to `.env` and fill in your keys:
+## 3. Run AgentForge
 
-```env
-OPENAI_API_KEY=...
-TAVILY_API_KEY=...
-OPENAI_MODEL=gpt-4o-mini
-```
+From the project root:
 
-Never commit `.env` or publish API keys.
+    streamlit run app.py
 
-### 4. Run the application
+Open the local URL printed by Streamlit, usually http://localhost:8501.
 
-```bash
-streamlit run app.py
-```
+## How the prototype works
 
-## Suggested test queries
+1. The local Ollama model converts the research query into focused research questions.
+2. DuckDuckGo is queried for each question using the ddgs package.
+3. Trafilatura and BeautifulSoup attempt to extract readable content from returned webpages.
+4. The local model synthesizes the collected evidence and uses source markers such as [S1].
+5. AgentForge builds Markdown/PDF output and stores research history in SQLite.
 
-1. Compare recent solid-state battery developments and commercialization challenges.
-2. Assess the use of retrieval-augmented generation in enterprise knowledge systems.
-3. Compare predictive maintenance approaches for aircraft turbofan engines.
+## Troubleshooting
 
-## Project structure
+- Ollama not reachable: confirm Ollama is running and that http://localhost:11434 is accessible.
+- Model missing: run ollama pull qwen2.5:3b or change OLLAMA_MODEL to a model installed locally.
+- Model too slow / timeout: use a smaller model or increase OLLAMA_TIMEOUT.
+- Search errors: check internet access and retry later. DuckDuckGo's public search interface may throttle automated requests.
+- No webpage content: some websites block automated requests or render their content with JavaScript.
 
-```text
-AgentForge/
-├── agents/             # Planner and research synthesis
-├── tools/              # Search and webpage extraction
-├── report/             # Markdown and PDF generation
-├── data/               # Local SQLite database (created at runtime)
-├── app.py              # Streamlit application
-├── database.py         # Research history persistence
-├── config.py           # Environment configuration
-└── requirements.txt
-```
+## Deployment note
 
-## Deployment
+This configuration is intended for local execution on your laptop. Streamlit Community Cloud cannot normally access an Ollama service running on your personal computer. A public hosted app needs a separately hosted inference endpoint or a self-hosted server. Do not expose an unauthenticated Ollama port directly to the public internet.
 
-For Streamlit Community Cloud:
+SQLite data on ephemeral hosting may be lost when the app restarts or rebuilds. Use persistent storage for a production deployment.
 
-1. Push this repository to GitHub.
-2. Create a new app in Streamlit Community Cloud.
-3. Set the main file path to `app.py`.
-4. Add `OPENAI_API_KEY`, `TAVILY_API_KEY`, and optionally `OPENAI_MODEL` in app secrets.
-5. Deploy.
+## Current limitations
 
-The app loads environment variables through `python-dotenv`; Streamlit secrets can also be mapped into environment variables if needed. For hosted deployment, add this near the top of `app.py` after `load_dotenv()` if using Streamlit secrets:
-
-```python
-for key in ["OPENAI_API_KEY", "TAVILY_API_KEY", "OPENAI_MODEL"]:
-    if key in st.secrets:
-        os.environ[key] = str(st.secrets[key])
-```
-
-SQLite on ephemeral hosting may not provide durable storage across rebuilds. Use managed persistent storage for production.
+- This is a sequential research prototype, not yet the complete LangGraph multi-agent architecture.
+- DuckDuckGo results and extraction are best-effort and may be incomplete.
+- Local model quality and speed depend on laptop hardware.
+- Citation markers link generated claims to retrieved source records; they do not independently prove that each source supports every claim. Review the original sources before relying on the report.
 
 ## Roadmap
 
-- Replace the sequential prototype with a LangGraph stateful workflow.
-- Add independent technical, market, and critical-analysis agents.
-- Add bounded iterative research based on evaluator feedback.
-- Add claim-level evidence records and stronger citation verification.
-- Add human approval checkpoints.
-- Add evaluation on a manually verified 30–50 task benchmark.
-- Add structured observability, cost and latency tracking.
-
-## Responsible use
-
-Review original sources before relying on the report. Search ranking, extracted page text, model synthesis, and citation relevance can all be imperfect. Do not use the prototype as the sole basis for high-stakes decisions.
+- LangGraph orchestration and checkpointed state.
+- Independent technical, market, and critical-analysis research agents.
+- Iterative research evaluation and bounded refinement.
+- Claim-level evidence mapping and citation auditing.
+- Human approval checkpoints.
+- Evaluation over a manually verified 30–50 task research benchmark.
