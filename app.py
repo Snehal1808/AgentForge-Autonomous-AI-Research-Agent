@@ -15,18 +15,23 @@ st.set_page_config(page_title="AgentForge | Research Assistant", page_icon="🔎
 init_db()
 
 
-def check_ollama() -> tuple[bool, str]:
-    try:
-        response = requests.get(f"{OLLAMA_BASE_URL}/api/tags", timeout=4)
-        response.raise_for_status()
-        installed = [m.get("name", "") for m in response.json().get("models", [])]
-        ready = any(name == OLLAMA_MODEL or name.startswith(OLLAMA_MODEL + ":") for name in installed)
-        if ready:
-            return True, "Ollama is running and the selected model is installed."
-        return False, f"Model not installed. Run: ollama pull {OLLAMA_MODEL}"
-    except Exception:
-        return False, "Ollama is not reachable. Start Ollama and retry."
-
+def check_llm() -> tuple[bool, str]:
+    if LLM_PROVIDER == "gemini":
+        if GEMINI_API_KEY:
+            return True, f"Gemini hosted inference configured · {GEMINI_MODEL}"
+        return False, "Gemini API key is missing. Add GEMINI_API_KEY in Streamlit Cloud Secrets."
+    if LLM_PROVIDER == "ollama":
+        try:
+            response = requests.get(f"{OLLAMA_BASE_URL}/api/tags", timeout=4)
+            response.raise_for_status()
+            installed = [m.get("name", "") for m in response.json().get("models", [])]
+            ready = any(name == OLLAMA_MODEL or name.startswith(OLLAMA_MODEL + ":") for name in installed)
+            if ready:
+                return True, f"Ollama is running and {OLLAMA_MODEL} is installed."
+            return False, f"Model not installed. Run: ollama pull {OLLAMA_MODEL}"
+        except Exception:
+            return False, "Ollama is not reachable. For cloud deployment, configure Gemini in Secrets."
+    return False, f"Unsupported LLM_PROVIDER: {LLM_PROVIDER}. Choose ollama or gemini."
 
 with st.sidebar:
     st.title("🔎 AgentForge")
@@ -34,9 +39,10 @@ with st.sidebar:
     page = st.radio("Workspace", ["New research", "Research history", "About"])
     st.divider()
     st.caption("System status")
-    ollama_ok, ollama_status = check_ollama()
-    st.write(("🟢 " if ollama_ok else "🔴 ") + "Local LLM · Ollama")
-    st.caption(ollama_status)
+    llm_ok, llm_status = check_llm()
+    provider_label = "Gemini · Hosted LLM" if LLM_PROVIDER == "gemini" else "Ollama · Local LLM"
+    st.write(("🟢 " if llm_ok else "🔴 ") + provider_label)
+    st.caption(llm_status)
     st.write("🟢 DuckDuckGo search · No key")
     st.write("🟢 SQLite · Local history")
     st.caption("No paid API keys required.")
@@ -71,12 +77,15 @@ if page == "New research":
     )
 
     if run:
-        if not ollama_ok:
-            st.error(ollama_status)
-            st.info(
-                "Install Ollama from https://ollama.com, then run "
-                f"ollama pull {OLLAMA_MODEL} in a terminal. Keep Ollama running while AgentForge is open."
-            )
+        if not llm_ok:
+            st.error(llm_status)
+            if LLM_PROVIDER == "ollama":
+                st.info(
+                    "Install Ollama from https://ollama.com, then run "
+                    f"ollama pull {OLLAMA_MODEL} in a terminal. Keep Ollama running while AgentForge is open."
+                )
+            else:
+                st.info("Add GEMINI_API_KEY under Streamlit Cloud → Manage app → Settings → Secrets, then reboot the app.")
         else:
             try:
                 with st.status("Running research workflow...", expanded=True) as status:
