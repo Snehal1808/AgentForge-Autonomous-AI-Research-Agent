@@ -72,7 +72,9 @@ Do not commit the API key to GitHub, put it in README/screenshots, or share it p
 2. DuckDuckGo search retrieves candidate webpages for each question.
 3. Trafilatura and BeautifulSoup attempt to extract readable page text.
 4. The LLM synthesizes the collected evidence and includes source markers such as [S1].
-5. AgentForge generates Markdown/PDF reports and stores sessions in SQLite.
+5. A citation reviewer checks whether each key finding appears supported by the retrieved excerpts and flags unsupported, partial, missing or unverifiable citations.
+6. Source domains, publication dates, freshness and extraction coverage are displayed where available.
+7. AgentForge generates Markdown/PDF reports with the audit summary and stores sessions in SQLite.
 
 ## Technology
 
@@ -103,7 +105,9 @@ SQLite on ephemeral hosting may be reset when the app restarts or rebuilds. Trea
 - This is a sequential research prototype, not yet a full LangGraph multi-agent architecture.
 - Search and extraction are best-effort and may be incomplete.
 - Gemini free-tier usage is subject to quota, model availability and provider terms.
-- Source markers identify retrieved records; they do not guarantee every generated claim is fully supported. Open the original sources and verify important claims.
+- Citation review is AI-assisted screening of retrieved excerpts, not independent fact verification; reviewers can make mistakes.
+- Publication dates may be missing or inconsistently formatted. Unknown dates are labelled rather than guessed.
+- Source markers identify retrieved records; open original sources and verify important claims, numerical values and conflicting evidence.
 
 ## Roadmap
 
