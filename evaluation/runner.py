@@ -14,6 +14,7 @@ from evaluation.metrics import evaluate_run, compare_with_benchmark
 from tools.search import search_web
 from tools.extractor import enrich_results
 from tools.quality import annotate_sources
+from config import LLM_PROVIDER, OLLAMA_MODEL, GEMINI_MODEL
 
 def load_tasks(dataset_path: str) -> list[dict]:
     with open(dataset_path, newline="", encoding="utf-8-sig") as handle:
@@ -79,6 +80,9 @@ def save_results(results: list[dict], output_dir: str) -> dict:
     folder = Path(output_dir)
     folder.mkdir(parents=True, exist_ok=True)
     summary = aggregate_results(results)
+    summary["provider"] = LLM_PROVIDER
+    summary["model"] = GEMINI_MODEL if LLM_PROVIDER == "gemini" else OLLAMA_MODEL
+    summary["created_at_utc"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     (folder / "results.json").write_text(json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8")
     (folder / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     fields = ["task_id", "query", "status", "latency_seconds", "source_count",
@@ -105,7 +109,7 @@ def save_results(results: list[dict], output_dir: str) -> dict:
 def main():
     parser = argparse.ArgumentParser(description="Run AgentForge over a CSV benchmark dataset.")
     parser.add_argument("--dataset", default="evaluation/benchmark_template.csv")
-    parser.add_argument("--output-dir", default="evaluation/results/latest")
+    parser.add_argument("--output-dir", default=None, help="Output folder; defaults to a timestamped folder under evaluation/results/.")
     parser.add_argument("--depth", choices=["Quick", "Standard", "Deep"], default="Standard")
     parser.add_argument("--max-results", type=int, default=4)
     parser.add_argument("--limit", type=int, default=0, help="Run only the first N tasks; 0 runs all.")
@@ -122,9 +126,10 @@ def main():
         result = run_task(task, args.depth, args.max_results, not args.no_extract)
         results.append(result)
         print(f"  {result['status']} · {result['latency_seconds']}s" + (f" · {result.get('error')}" if result.get("error") else ""))
-    summary = save_results(results, args.output_dir)
+    output_dir = args.output_dir or str(Path("evaluation/results") / datetime.now(timezone.utc).strftime("run_%Y%m%d_%H%M%S"))
+    summary = save_results(results, output_dir)
     print(json.dumps(summary, indent=2))
-    print(f"Saved results to {Path(args.output_dir).resolve()}")
+    print(f"Saved results to {Path(output_dir).resolve()}")
 
 if __name__ == "__main__":
     main()
