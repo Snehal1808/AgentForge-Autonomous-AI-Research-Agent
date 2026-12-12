@@ -6,3 +6,6 @@ __pycache__/
 .streamlit/secrets.toml
 data/*.db
 .DS_Store
+
+# Local benchmark outputs (may contain prompts and retrieved source text)
+evaluation/results/
