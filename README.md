@@ -1,5 +1,8 @@
 # AgentForge — Free, Local-First AI Research Agent
 
+**Live demo:** https://agentforge18.streamlit.app/
+
+
 AgentForge is a Streamlit research assistant designed to run without paid LLM or search API credentials.
 
 ## Free technology stack
