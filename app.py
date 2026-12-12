@@ -132,7 +132,7 @@ if page == "New research":
 
                     if extract_text:
                         st.write("3. Extracting readable content from retrieved webpages")
-                        sources = enrich_results(collected[:15], limit=12)
+                        sources = enrich_results(collected[:12])
                     else:
                         sources = collected[:20]
 
@@ -238,12 +238,12 @@ elif page == "About":
 AgentForge is a local-first research assistant. It requires no paid API credentials.
 
 - LLM inference: choose local Ollama or hosted Gemini. Gemini can power the public Streamlit deployment; free-tier quotas and availability apply.
-- Web search: DuckDuckGo search is accessed through the free ddgs Python package.
+- Web search: multiple public search engines are accessed through the free ddgs Python package.
 - Page extraction: Trafilatura and BeautifulSoup extract readable content from public pages.
 - Persistence: SQLite stores research sessions locally.
 - Reports: Markdown and PDF exports are supported.
 
 Privacy: prompts and extracted webpage text are sent to the configured inference provider (Ollama locally or Google Gemini when selected). Search queries are sent to DuckDuckGo. Do not submit confidential information.
 
-Limitations: DuckDuckGo can throttle automated requests; some sites block extraction; Gemini free-tier quotas may limit usage, while local model quality and speed depend on hardware. Citations link to retrieved sources but are not proof that every claim is independently verified.
+Limitations: public search engines can throttle automated requests; some sites block extraction; Gemini free-tier quotas may limit usage, while local model quality and speed depend on hardware. Citations link to retrieved sources but are not proof that every claim is independently verified.
 """)
