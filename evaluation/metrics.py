@@ -6,7 +6,7 @@ labels are required to measure factual correctness or source relevance rigorousl
 import re
 from urllib.parse import urlparse
 
-MARKER_RE = re.compile(r"\\[S(\\d+)\\]")
+MARKER_RE = re.compile(r"\[S(\d+)\]")
 
 
 def evaluate_run(research: dict, sources: list[dict]) -> dict:
